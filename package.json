@@ -9,7 +9,7 @@
   "scripts": {
     "assets": "node scripts/build-assets.ts",
     "build": "node scripts/build-assets.ts && next build",
-    "dev": "next dev",
+    "dev": "node scripts/build-assets.ts && next dev",
     "lint": "oxlint",
     "start": "next start",
     "typecheck": "tsc --noEmit"

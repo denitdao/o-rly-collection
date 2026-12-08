@@ -163,7 +163,13 @@ export default function BookPage({
       />
       <div className="flex min-h-screen flex-col">
         <OrlyHeader />
-        <BookContent book={book} story={story} related={related} />
+        {/* Keyed so following a related cover remounts the page and requests fresh ads. */}
+        <BookContent
+          key={book.id}
+          book={book}
+          story={story}
+          related={related}
+        />
         <OrlyFooter />
       </div>
       <div style={{ height: 0.5 }}></div>
@@ -233,7 +239,7 @@ const BookContent = ({
               />
             </div>
             {/* Rectangle with its height reserved, so a filled ad does not push the story down. */}
-            <div className="mt-8 flex min-h-[280px] justify-center has-[[data-ad-status=unfilled]]:hidden">
+            <div className="mt-8 flex min-h-[280px] justify-center">
               <GoogleAdSlot
                 slot="4068174222"
                 data-ad-format="rectangle"

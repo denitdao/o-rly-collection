@@ -1,7 +1,6 @@
 import type { GetStaticProps, InferGetStaticPropsType } from "next";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { Fragment } from "react";
 import AdvertTile from "~/components/AdvertTile";
 import BookTile from "~/components/BookTile";
 import { ImagePreviewProvider } from "~/components/ImagePreview";
@@ -135,7 +134,7 @@ const BookSearch = ({
         </div>
         {booksToShow && booksToShow.length !== 0 ? (
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            {booksToShow.map((book, index) => {
+            {booksToShow.flatMap((book, index) => {
               const bookId = book.id;
               const imageUrl = `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${book.image}`;
               const bookTitle = book.title;
@@ -195,11 +194,8 @@ const BookSearch = ({
                 />,
               );
 
-              return items.length > 1 ? (
-                <Fragment key={`fragment-${bookId}`}>{items}</Fragment>
-              ) : (
-                items[0]
-              );
+              // Flat keyed siblings, so the ads stay mounted when sorting changes their neighbours.
+              return items;
             })}
           </div>
         ) : (

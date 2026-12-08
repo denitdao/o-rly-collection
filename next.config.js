@@ -21,6 +21,12 @@ const config = withAxiom({
   },
   transpilePackages: ["geist"],
 
+  // Only the thumbnail widths from scripts/build-assets.ts, so srcset lists each file once.
+  images: {
+    deviceSizes: [400, 800],
+    imageSizes: [],
+  },
+
   experimental: {
     scrollRestoration: true,
   },

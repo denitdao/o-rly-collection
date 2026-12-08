@@ -18,7 +18,7 @@ export function GoogleAnalytics({ gaId, debug = false }: GAParams) {
     <>
       <Script
         id="_next-ga-init"
-        strategy="lazyOnload"
+        strategy="afterInteractive"
         dangerouslySetInnerHTML={{
           __html: `
           window.dataLayer = window.dataLayer || [];
