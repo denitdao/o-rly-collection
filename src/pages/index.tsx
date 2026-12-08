@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import type { GetStaticProps, InferGetStaticPropsType } from "next";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -26,19 +25,25 @@ import { createCaller } from "~/server/api/root";
 import { createInnerTRPCContext } from "~/server/api/trpc";
 import { type Book } from "~/server/storage/books";
 
-export const getStaticProps: GetStaticProps<{ books: Book[] }> = async () => {
+export const getStaticProps: GetStaticProps<{
+  books: Book[];
+  keywordSeed: number;
+}> = async () => {
   const trpc = createCaller(createInnerTRPCContext({}));
   const books: Book[] = await trpc.datasource.getAllBooks();
 
   return {
     props: {
       books,
+      // Picked per build so keywords render in the HTML without a layout shift.
+      keywordSeed: Math.floor(Math.random() * 2 ** 32),
     },
   };
 };
 
 export default function Home({
   books,
+  keywordSeed,
 }: InferGetStaticPropsType<typeof getStaticProps>) {
   return (
     <>
@@ -46,7 +51,7 @@ export default function Home({
       <div className="flex min-h-screen flex-col">
         <OrlyHeader />
         <ImagePreviewProvider>
-          <BookSearch books={books} />
+          <BookSearch books={books} keywordSeed={keywordSeed} />
         </ImagePreviewProvider>
         <OrlyFooter />
       </div>
@@ -55,11 +60,17 @@ export default function Home({
   );
 }
 
-const BookSearch = ({ books }: { books: Book[] }) => {
+const BookSearch = ({
+  books,
+  keywordSeed,
+}: {
+  books: Book[];
+  keywordSeed: number;
+}) => {
   const { booksToShow, searchTerm, setSearchTerm, sortMode, setSortMode } =
     useBookSearch(books);
 
-  const { keywords, refreshKeywords } = useBookKeywords(books, 8);
+  const { keywords, refreshKeywords } = useBookKeywords(books, keywordSeed, 8);
 
   useObserveSearchEffect(searchTerm, booksToShow.length);
   useObserveSortModeEffect(sortMode);
@@ -100,7 +111,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
             <RefreshButton onRefresh={refreshKeywords} />
           </div>
         </div>
-        <div className="mb-8 flex w-full justify-center has-[[data-ad-status=unfilled]]:hidden">
+        <div className="mb-8 flex w-full justify-center">
           <div className="h-[120px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
             <GoogleAdSlot
               slot="6532856977"
@@ -114,7 +125,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
           </div>
         </div>
         {booksToShow && booksToShow.length !== 0 ? (
-          <motion.div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {booksToShow.map((book, index) => {
               const bookId = book.id;
               const imageUrl = `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${book.image}`;
@@ -148,7 +159,8 @@ const BookSearch = ({ books }: { books: Book[] }) => {
                   alt={bookAlt}
                   title={bookTitle}
                   bookId={bookId}
-                  imageUrl={imageUrl}
+                  image={book.image}
+                  eager={index < 6}
                   onCopyClick={theLinkCopyHandler}
                   onImageClick={() =>
                     imageViewHandler(bookId, imageUrl, theLinkCopyHandler)
@@ -162,7 +174,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
                 items[0]
               );
             })}
-          </motion.div>
+          </div>
         ) : (
           <NoResultsMessage />
         )}

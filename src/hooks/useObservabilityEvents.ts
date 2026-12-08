@@ -1,7 +1,7 @@
 import { sendGAEvent } from "~/components/meta/GoogleAnalytics";
 import { useEffect, useRef } from "react";
 import { type SortMode } from "~/hooks/useBookSearch";
-import posthog from "posthog-js";
+import { capture } from "~/lib/posthog";
 
 export const useObserveLinkCopy = () => {
   return (link: string, succeeded: boolean) => {
@@ -12,7 +12,7 @@ export const useObserveLinkCopy = () => {
       label: succeeded ? "Link Copy" : "Link Copy Failed",
       value: properties.book_id ?? properties.destination_host,
     });
-    posthog.capture(succeeded ? "link_copy" : "link_copy_failed", properties);
+    capture(succeeded ? "link_copy" : "link_copy_failed", properties);
   };
 };
 
@@ -29,7 +29,7 @@ export const useObserveSearchEffect = (
           label: "User Search",
           value: String(resultCount),
         });
-        posthog.capture("user_search", {
+        capture("user_search", {
           query_length: searchTerm.trim().length,
           result_count: resultCount,
           has_results: resultCount > 0,
@@ -49,7 +49,7 @@ export const useObserveImageView = () => {
       label: "Image View",
       value: bookId,
     });
-    posthog.capture("image_view", { book_id: bookId });
+    capture("image_view", { book_id: bookId });
   };
 };
 
@@ -66,7 +66,7 @@ export const useObserveSortModeEffect = (sortMode: SortMode) => {
       label: "Sort Mode",
       value: sortMode,
     });
-    posthog.capture("sort_mode", { sort_mode: sortMode });
+    capture("sort_mode", { sort_mode: sortMode });
   }, [sortMode]);
 };
 

@@ -5,6 +5,7 @@ import type {
 } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { coverLoader } from "~/lib/covers";
 import { useRouter } from "next/router";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
@@ -13,7 +14,6 @@ import OrlyHead from "~/components/meta/OrlyHead";
 import OrlyFooter from "~/components/OrlyFooter";
 import SearchPills, { type PillData } from "~/components/SearchPills";
 import OrlyHeader from "~/components/OrlyHeader";
-import { env } from "~/env.js";
 import { createCaller } from "~/server/api/root";
 import { createInnerTRPCContext } from "~/server/api/trpc";
 import { type Book } from "~/server/storage/books";
@@ -87,8 +87,6 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
     colors: [book.color],
   }));
 
-  const imageUrl = `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${book.image}`;
-
   return (
     <main className="px-4 pt-6 pb-16">
       <div className="mx-auto max-w-(--breakpoint-xl)">
@@ -102,11 +100,11 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
           <div className="md:sticky md:top-20 md:self-start">
             <Image
               alt={book.title + " | " + book.headline}
-              src={imageUrl}
-              unoptimized={true}
+              src={book.image}
+              loader={coverLoader}
               height={600}
               width={600}
-              priority
+              preload
               sizes="(max-width: 768px) 100vw, 40vw"
               className="h-auto w-full rounded-md"
             />
