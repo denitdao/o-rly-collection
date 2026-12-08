@@ -2,24 +2,27 @@ import type { PostHog } from "posthog-js";
 
 let client: Promise<PostHog> | undefined;
 
-// Read at startup: if the visitor navigates before PostHog loads, the landing pageview is replayed below.
+// Read at startup: if the visitor opens another page before PostHog loads, the landing pageview is replayed below.
+// Query-only changes (search, sort) keep the path, so PostHog's own startup pageview already covers them.
 const landing =
   typeof window === "undefined"
     ? undefined
-    : { url: window.location.href, at: new Date() };
+    : { url: new URL(window.location.href), at: new Date() };
 
 /** Loads and starts PostHog once, off the critical path. Called on idle from instrumentation-client.ts. */
 export const loadPostHog = () =>
   (client ??= import("posthog-js").then(({ default: posthog }) => {
     initPostHog(posthog);
-    if (landing && landing.url !== window.location.href) {
-      const params = new URL(landing.url).searchParams;
+    if (landing && landing.url.pathname !== window.location.pathname) {
       posthog.capture(
         "$pageview",
         {
-          $current_url: landing.url,
+          $current_url: landing.url.href,
+          $pathname: landing.url.pathname,
           ...Object.fromEntries(
-            [...params].filter(([key]) => key.startsWith("utm_")),
+            [...landing.url.searchParams].filter(([key]) =>
+              key.startsWith("utm_"),
+            ),
           ),
         },
         { timestamp: landing.at },
