@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Fuse from "fuse.js";
 import {
   type Book,
@@ -44,13 +44,10 @@ const useBookSearch = (
       .withDefault(initialSortMode),
   );
 
-  // Initially sort books and update when sort mode changes
-  const [sortedBookLibrary, setSortedBookLibrary] = useState<Book[]>(() =>
-    sortBooks(books, sortMode),
+  const sortedBookLibrary = useMemo(
+    () => sortBooks(books, sortMode),
+    [books, sortMode],
   );
-  useEffect(() => {
-    setSortedBookLibrary(sortBooks(books, sortMode));
-  }, [books, sortMode]);
 
   // Create index based on sorted books
   const FUSE_INDEX_SORTED = useMemo(
@@ -116,24 +113,47 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
     return Array.from(tags);
   }, [books]);
 
-  const [keywords, setKeywords] = useState<KeywordColor[]>([]);
-  const refreshKeywords = useCallback(() => {
-    const keywordColors = generateKeywordColors(
-      UNIQUE_TAGS,
-      FUSE_INDEX_DEFAULT,
-      numberOfKeywords,
-    );
-
-    setKeywords(keywordColors);
-  }, [UNIQUE_TAGS, FUSE_INDEX_DEFAULT, numberOfKeywords]);
-
-  useEffect(() => {
-    refreshKeywords();
-  }, [refreshKeywords]);
+  // Keywords are random, so the server and hydration render none; they appear right after hydration.
+  const isClient = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  const [generation, setGeneration] = useState(0);
+  const keywords = useMemo<KeywordColor[]>(
+    () =>
+      isClient
+        ? generateKeywordColors(
+            UNIQUE_TAGS,
+            FUSE_INDEX_DEFAULT,
+            numberOfKeywords,
+            createRandom(SESSION_SEED + generation),
+          )
+        : [],
+    [isClient, UNIQUE_TAGS, FUSE_INDEX_DEFAULT, numberOfKeywords, generation],
+  );
+  const refreshKeywords = useCallback(() => setGeneration((g) => g + 1), []);
 
   return {
     keywords,
     refreshKeywords,
+  };
+};
+
+// Differs per page load so each visit gets its own keywords.
+const SESSION_SEED = Math.floor(Math.random() * 2 ** 32);
+
+const subscribeNoop = () => () => undefined;
+
+/** Seeded PRNG (mulberry32) returning floats in [0, 1), so keyword picks stay pure. */
+const createRandom = (seed: number) => {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
 
@@ -158,8 +178,9 @@ const generateKeywordColors = (
   UNIQUE_TAGS: string[],
   FUSE_INDEX_DEFAULT: Fuse<Book>,
   numberOfKeywords: number,
+  random: () => number,
 ) => {
-  const randomTags = getRandomTags(UNIQUE_TAGS, numberOfKeywords);
+  const randomTags = getRandomTags(UNIQUE_TAGS, numberOfKeywords, random);
 
   return randomTags.map((keyword) => {
     const filteredBooks = FUSE_INDEX_DEFAULT.search(keyword).map(
@@ -187,11 +208,11 @@ const generateKeywordColors = (
   });
 };
 
-const getRandomTags = (tags: string[], count: number) => {
+const getRandomTags = (tags: string[], count: number, random: () => number) => {
   const localTags = [...tags];
   const randomTags: string[] = [];
   for (let i = 0; i < count; i++) {
-    const randomIndex = Math.floor(Math.random() * localTags.length);
+    const randomIndex = Math.floor(random() * localTags.length);
     randomTags.push(localTags[randomIndex]!);
     localTags.splice(randomIndex, 1); // Remove used tag
   }

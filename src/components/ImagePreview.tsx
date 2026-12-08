@@ -81,8 +81,10 @@ const ImagePreview: React.FC<ImagePreviewState> = (props) => {
   const imageUrl = props.imageUrl ?? "";
 
   return props.isVisible ? (
+    // Backdrop click is a mouse shortcut; the close button below covers keyboard users.
     <div
-      className="bg-opacity-70 fixed inset-0 z-40 flex cursor-pointer items-center justify-center bg-black"
+      role="presentation"
+      className="fixed inset-0 z-40 flex cursor-pointer items-center justify-center bg-black/70"
       onClick={() => props.onClose()}
     >
       <div className="relative h-[80%] w-full max-w-(--breakpoint-lg)">

@@ -113,7 +113,7 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
                     pathname: "/",
                     query: { search: keyword },
                   })
-                  .catch((_) => {
+                  .catch(() => {
                     toast.info("Will be implemented soon", {
                       duration: 2000,
                     });
@@ -135,11 +135,13 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
             <div className="max-w-3xl">
               <ReactMarkdown
                 components={{
-                  a: ({ ...props }) => (
+                  a: ({ children, ...props }) => (
                     <a
                       className="underline decoration-blue-400 decoration-2 underline-offset-2"
                       {...props}
-                    />
+                    >
+                      {children}
+                    </a>
                   ),
                   p: ({ ...props }) => (
                     <p className="leading-7 not-first:mt-6" {...props} />

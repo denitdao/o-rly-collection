@@ -23,6 +23,7 @@ export default function MetricsPage() {
           <div className="mx-auto w-full max-w-(--breakpoint-2xl)">
             <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-xs">
               <iframe
+                title="Site metrics"
                 width="100%"
                 height="800"
                 allowFullScreen

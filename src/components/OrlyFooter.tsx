@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+// Read once per module load instead of on every render.
+const CURRENT_YEAR = new Date().getFullYear();
+
 const OrlyFooter = () => {
   return (
     <footer className="mt-auto bg-white px-4 py-8">
@@ -51,7 +54,7 @@ const OrlyFooter = () => {
           </Link>
         </p>
         <p className="mx-auto mt-2 font-mono text-gray-500">
-          © {new Date().getFullYear() + " Created by "}
+          © {CURRENT_YEAR + " Created by "}
           <Link
             href="https://x.com/DChurchyn"
             className="decoration-blue-400 decoration-2 hover:underline"

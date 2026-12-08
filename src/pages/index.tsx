@@ -145,7 +145,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
                   imageUrl={imageUrl}
                   onCopyClick={theLinkCopyHandler}
                   onImageClick={() =>
-                    void imageViewHandler(bookId, imageUrl, theLinkCopyHandler)
+                    imageViewHandler(bookId, imageUrl, theLinkCopyHandler)
                   }
                 />,
               );

@@ -53,20 +53,21 @@ export const useObserveImageView = () => {
   };
 };
 
+/** Tracks sort mode changes, skipping the initial value. */
 export const useObserveSortModeEffect = (sortMode: SortMode) => {
-  const isMount = useIsMount();
+  const previousSortMode = useRef(sortMode);
 
   useEffect(() => {
-    if (!isMount) {
-      sendGAEvent({
-        action: "sort_mode",
-        category: "search",
-        label: "Sort Mode",
-        value: sortMode,
-      });
-      posthog.capture("sort_mode", { sort_mode: sortMode });
-    }
-  }, [sortMode]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (previousSortMode.current === sortMode) return;
+    previousSortMode.current = sortMode;
+    sendGAEvent({
+      action: "sort_mode",
+      category: "search",
+      label: "Sort Mode",
+      value: sortMode,
+    });
+    posthog.capture("sort_mode", { sort_mode: sortMode });
+  }, [sortMode]);
 };
 
 const getLinkCopyProperties = (link: string) => {
@@ -79,12 +80,4 @@ const getLinkCopyProperties = (link: string) => {
   return bookId
     ? { target_type: "book", book_id: bookId, destination_host: url.hostname }
     : { target_type: "external", destination_host: url.hostname };
-};
-
-const useIsMount = () => {
-  const isMountRef = useRef(true);
-  useEffect(() => {
-    isMountRef.current = false;
-  }, []);
-  return isMountRef.current;
 };
