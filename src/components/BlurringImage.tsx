@@ -1,6 +1,7 @@
 import { AspectRatio } from "~/components/ui/aspect-ratio";
 import Image from "next/image";
 
+/** Cover image in a fixed book aspect ratio; clicking opens the preview. */
 const BlurringImage = ({
   alt,
   imageUrl,
@@ -13,7 +14,7 @@ const BlurringImage = ({
   return (
     <AspectRatio
       ratio={3 / 4.1}
-      className="w-full overflow-hidden rounded-lg bg-gray-200 hover:cursor-pointer"
+      className="w-full overflow-hidden rounded-md bg-neutral-900"
     >
       <Image
         alt={alt}
@@ -22,7 +23,7 @@ const BlurringImage = ({
         unoptimized={true}
         onClick={onClick}
         fill
-        className="h-full w-full scale-100 rounded-lg object-cover blur-0 grayscale-0 duration-500 ease-in-out group-hover:scale-95 group-hover:duration-200"
+        className="cursor-zoom-in object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
       />
     </AspectRatio>
   );

@@ -1,5 +1,3 @@
-import React from "react";
-import { Button, type ButtonProps } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { type BookColor } from "~/server/storage/books";
 
@@ -8,125 +6,65 @@ export type PillData = {
   colors: BookColor[];
 };
 
-interface SearchPillsProps extends ButtonProps {
+interface SearchPillsProps {
   activeKeyword: string;
   pillDataArray: PillData[];
   onKeywordClick: (keyword: string) => void;
 }
 
+// Full class names so Tailwind picks them up.
+const DOT_COLORS: Record<BookColor, string> = {
+  gray: "bg-gray-400",
+  red: "bg-red-500",
+  orange: "bg-orange-500",
+  yellow: "bg-yellow-400",
+  lime: "bg-lime-500",
+  green: "bg-green-500",
+  teal: "bg-teal-500",
+  cyan: "bg-cyan-500",
+  sky: "bg-sky-500",
+  blue: "bg-blue-500",
+  indigo: "bg-indigo-500",
+  violet: "bg-violet-500",
+  fuchsia: "bg-fuchsia-500",
+  pink: "bg-pink-500",
+};
+
+/** Keyword shortcuts. Dots show the most common cover colors for each keyword. */
 const SearchPills = ({
   activeKeyword,
   pillDataArray,
   onKeywordClick,
-  className,
 }: SearchPillsProps) => {
-  const bgColors = new Map<BookColor, string>([
-    ["gray", "bg-gray-50 hover:bg-gray-50"],
-    ["red", "bg-red-50 hover:bg-red-50"],
-    ["orange", "bg-orange-50 hover:bg-orange-50"],
-    ["yellow", "bg-yellow-50 hover:bg-yellow-50"],
-    ["lime", "bg-lime-50 hover:bg-lime-50"],
-    ["green", "bg-green-50 hover:bg-green-50"],
-    ["teal", "bg-teal-50 hover:bg-teal-50"],
-    ["cyan", "bg-cyan-50 hover:bg-cyan-50"],
-    ["sky", "bg-sky-50 hover:bg-sky-50"],
-    ["blue", "bg-blue-50 hover:bg-blue-50"],
-    ["indigo", "bg-indigo-50 hover:bg-indigo-50"],
-    ["violet", "bg-violet-50 hover:bg-violet-50"],
-    ["fuchsia", "bg-fuchsia-50 hover:bg-fuchsia-50"],
-    ["pink", "bg-pink-50 hover:bg-pink-50"],
-  ]);
-
-  const fromColors = new Map<BookColor, string>([
-    ["gray", "from-gray-50"],
-    ["red", "from-red-50"],
-    ["orange", "from-orange-50"],
-    ["yellow", "from-yellow-50"],
-    ["lime", "from-lime-50"],
-    ["green", "from-green-50"],
-    ["teal", "from-teal-50"],
-    ["cyan", "from-cyan-50"],
-    ["sky", "from-sky-50"],
-    ["blue", "from-blue-50"],
-    ["indigo", "from-indigo-50"],
-    ["violet", "from-violet-50"],
-    ["fuchsia", "from-fuchsia-50"],
-    ["pink", "from-pink-50"],
-  ]);
-
-  const viaColors = new Map<BookColor, string>([
-    ["gray", "via-gray-50"],
-    ["red", "via-red-50"],
-    ["orange", "via-orange-50"],
-    ["yellow", "via-yellow-50"],
-    ["lime", "via-lime-50"],
-    ["green", "via-green-50"],
-    ["teal", "via-teal-50"],
-    ["cyan", "via-cyan-50"],
-    ["sky", "via-sky-50"],
-    ["blue", "via-blue-50"],
-    ["indigo", "via-indigo-50"],
-    ["violet", "via-violet-50"],
-    ["fuchsia", "via-fuchsia-50"],
-    ["pink", "via-pink-50"],
-  ]);
-
-  const toColors = new Map<BookColor, string>([
-    ["gray", "to-gray-50"],
-    ["red", "to-red-50"],
-    ["orange", "to-orange-50"],
-    ["yellow", "to-yellow-50"],
-    ["lime", "to-lime-50"],
-    ["green", "to-green-50"],
-    ["teal", "to-teal-50"],
-    ["cyan", "to-cyan-50"],
-    ["sky", "to-sky-50"],
-    ["blue", "to-blue-50"],
-    ["indigo", "to-indigo-50"],
-    ["violet", "to-violet-50"],
-    ["fuchsia", "to-fuchsia-50"],
-    ["pink", "to-pink-50"],
-  ]);
-
-  const gradient = (colors: BookColor[]) => {
-    if (colors.length === 1) {
-      return bgColors.get(colors[0]!);
-    }
-    if (colors.length === 2) {
-      return cn(
-        "bg-linear-to-r",
-        fromColors.get(colors[0]!),
-        toColors.get(colors[1]!),
-      );
-    }
-    if (colors.length === 3) {
-      return cn(
-        "bg-linear-to-r",
-        fromColors.get(colors[0]!),
-        viaColors.get(colors[1]!),
-        toColors.get(colors[2]!),
-      );
-    }
-    return bgColors.get("gray");
-  };
+  const active = activeKeyword.trim().toLowerCase();
 
   return (
     <>
-      {pillDataArray.map((pillData, index) => (
-        <Button
-          key={index}
+      {pillDataArray.map((pillData) => (
+        <button
+          key={pillData.keyword}
+          type="button"
           onClick={() => onKeywordClick(pillData.keyword)}
-          variant="outline"
           className={cn(
-            className,
-            "font-mono text-sm font-normal hover:border-primary",
-            pillData.keyword === activeKeyword.trim().toLowerCase() &&
-              "border-blue-300",
-            gradient(pillData.colors),
+            "flex items-center gap-1.5 rounded-sm py-1 font-mono text-sm transition-colors hover:text-foreground",
+            pillData.keyword === active
+              ? "text-foreground underline decoration-sky-400 decoration-2 underline-offset-4"
+              : "text-muted-foreground",
           )}
         >
+          <span className="flex -space-x-0.5">
+            {pillData.colors.map((color) => (
+              <span
+                key={color}
+                className={cn(
+                  "h-2 w-2 rounded-full ring-1 ring-background",
+                  DOT_COLORS[color],
+                )}
+              />
+            ))}
+          </span>
           {pillData.keyword}
-        </Button>
+        </button>
       ))}
     </>
   );

@@ -1,30 +1,25 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { Button } from "~/components/ui/button";
 
+/** Top bar shared by every page: wordmark home link and the generator link. */
 const OrlyHeader = () => {
   return (
-    <header className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col items-center px-4 pt-4 pb-16">
-      <Link href="https://make.orlybooks.com/" className="mb-8 flex self-end">
-        <Button
-          variant="rainbow"
-          className="relative font-mono text-sm font-normal"
-        >
-          Make Your Cover -&gt;
-        </Button>
-      </Link>
-      <h1 className="mb-5 text-center text-4xl font-extrabold text-black">
-        Search O&apos;RLY Covers
-      </h1>
-      <h2 className="text-center font-mono text-gray-600">
-        Strengthen your{" "}
+    <header className="sticky top-0 z-30 border-b bg-background">
+      <div className="mx-auto flex h-14 max-w-(--breakpoint-2xl) items-center justify-between px-4">
+        <Link href="/" className="text-lg font-extrabold tracking-tight">
+          O RLY<span className="align-super text-xs text-sky-400">?</span>
+          <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">
+            covers
+          </span>
+        </Link>
         <Link
-          href="/"
-          className="underline decoration-blue-400 decoration-2 underline-offset-2"
+          href="https://make.orlybooks.com/"
+          className="flex items-center gap-1 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          arguments
-        </Link>{" "}
-        with compelling programming book covers
-      </h2>
+          Make your cover
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
+      </div>
     </header>
   );
 };

@@ -1,22 +1,16 @@
-import React from "react";
-import { Button, type ButtonProps } from "~/components/ui/button";
 import { RefreshCw } from "lucide-react";
-import { cn } from "~/lib/utils";
 
-interface RefreshButtonProps extends ButtonProps {
-  onRefresh: () => void;
-}
-
-const RefreshButton = ({ onRefresh, className }: RefreshButtonProps) => {
+/** Shuffles the keyword shortcuts. */
+const RefreshButton = ({ onRefresh }: { onRefresh: () => void }) => {
   return (
-    <Button
+    <button
+      type="button"
       onClick={onRefresh}
-      variant="outline"
-      className={cn(className, "hover:border-primary hover:bg-white")}
-      size="icon"
+      aria-label="Show other keywords"
+      className="rounded-sm p-1 text-muted-foreground transition-colors hover:text-foreground"
     >
       <RefreshCw className="h-4 w-4" />
-    </Button>
+    </button>
   );
 };
 
