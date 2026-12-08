@@ -18,9 +18,12 @@ import { createCaller } from "~/server/api/root";
 import { createInnerTRPCContext } from "~/server/api/trpc";
 import { type Book } from "~/server/storage/books";
 import { type Story } from "~/server/storage/stories";
+import { env } from "~/env.js";
+
+type RelatedBook = Pick<Book, "id" | "title" | "headline" | "image">;
 
 export const getStaticProps: GetStaticProps<
-  { book: Book; story?: Story },
+  { book: Book; story?: Story; related: RelatedBook[] },
   { slug: string }
 > = async (context) => {
   const bookId = context.params?.slug;
@@ -40,12 +43,53 @@ export const getStaticProps: GetStaticProps<
     };
   }
 
+  const related = pickRelated(book, await trpc.datasource.getAllBooks());
+
   return {
     props: {
       book,
       story,
+      related,
     },
   };
+};
+
+const tagsOf = (book: Book) =>
+  book.tags.split(",").map((tag) => tag.trim().toLowerCase());
+
+/** Six other covers sharing the most tags with `book`, newest first on ties. */
+const pickRelated = (book: Book, books: Book[]): RelatedBook[] => {
+  const tags = new Set(tagsOf(book));
+  return books
+    .filter((other) => other.id !== book.id)
+    .map((other) => ({
+      other,
+      shared: tagsOf(other).filter((tag) => tags.has(tag)).length,
+    }))
+    .sort(
+      (a, b) =>
+        b.shared - a.shared ||
+        b.other.createdAt.localeCompare(a.other.createdAt),
+    )
+    .slice(0, 6)
+    .map(({ other: { id, title, headline, image } }) => ({
+      id,
+      title,
+      headline,
+      image,
+    }));
+};
+
+/** Plain-text start of the story, for the meta description. */
+const excerpt = (markdown: string, length = 155) => {
+  const text = markdown
+    .replace(/\]\([^)]*\)/g, "")
+    .replace(/[#*_>`[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.length > length
+    ? `${text.slice(0, text.lastIndexOf(" ", length))}…`
+    : text;
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -65,13 +109,61 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export default function BookPage({
   book,
   story,
+  related,
 }: InferGetStaticPropsType<typeof getStaticProps>) {
+  const url = `${env.NEXT_PUBLIC_SITE_URL}/books/${book.id}`;
+  const description = story
+    ? excerpt(`${book.headline}. ${story.content}`)
+    : `${book.headline}. An O'RLY programming book cover parody.`;
   return (
     <>
-      <OrlyHead title={`${book.title} | O'RLY Covers`} imageName={book.image} />
+      <OrlyHead
+        title={`${book.title}: O'RLY Book Cover Parody`}
+        description={description}
+        imageName={book.image}
+        type="article"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "CreativeWork",
+              "@id": url,
+              url,
+              name: book.title,
+              headline: book.headline,
+              description,
+              image: `${env.NEXT_PUBLIC_SITE_URL}/book_covers/${book.image}`,
+              keywords: book.tags,
+              datePublished: book.createdAt,
+              isPartOf: {
+                "@type": "WebSite",
+                name: "O'RLY Covers",
+                url: env.NEXT_PUBLIC_SITE_URL,
+              },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "O'RLY Covers",
+                  item: env.NEXT_PUBLIC_SITE_URL,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: book.title,
+                  item: url,
+                },
+              ],
+            },
+          ],
+        }}
+      />
       <div className="flex min-h-screen flex-col">
         <OrlyHeader />
-        <BookContent book={book} story={story} />
+        <BookContent book={book} story={story} related={related} />
         <OrlyFooter />
       </div>
       <div style={{ height: 0.5 }}></div>
@@ -79,7 +171,15 @@ export default function BookPage({
   );
 }
 
-const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
+const BookContent = ({
+  book,
+  story,
+  related,
+}: {
+  book: Book;
+  story?: Story;
+  related: RelatedBook[];
+}) => {
   const router = useRouter();
 
   const keywords: PillData[] = book.tags.split(",").map((tag) => ({
@@ -132,12 +232,12 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
                 }}
               />
             </div>
-            <div className="mt-8 w-full min-w-[200px] has-[[data-ad-status=unfilled]]:hidden">
+            {/* Rectangle with its height reserved, so a filled ad does not push the story down. */}
+            <div className="mt-8 flex min-h-[280px] justify-center has-[[data-ad-status=unfilled]]:hidden">
               <GoogleAdSlot
                 slot="4068174222"
-                data-ad-format="auto"
-                data-full-width-responsive="true"
-                style={{ width: "100%", minWidth: "200px" }}
+                data-ad-format="rectangle"
+                style={{ width: "100%", maxWidth: "336px", height: "280px" }}
               />
             </div>
             {story && (
@@ -161,8 +261,40 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
                 </ReactMarkdown>
               </div>
             )}
+            <div className="mt-10 w-full has-[[data-ad-status=unfilled]]:hidden">
+              <GoogleAdSlot
+                slot="4068174222"
+                data-ad-format="auto"
+                data-full-width-responsive="true"
+              />
+            </div>
           </article>
         </div>
+        {related.length > 0 && (
+          <section className="mt-16">
+            <h2 className="text-xl font-bold tracking-tight">More covers</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+              {related.map((other) => (
+                <li key={other.id}>
+                  <Link href={`/books/${other.id}`} className="group block">
+                    <Image
+                      alt={`${other.title} | ${other.headline}`}
+                      src={other.image}
+                      loader={coverLoader}
+                      width={400}
+                      height={547}
+                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw"
+                      className="aspect-[3/4.1] w-full rounded-md bg-neutral-900 object-cover"
+                    />
+                    <span className="mt-2 line-clamp-2 text-sm leading-snug text-neutral-300 transition-colors group-hover:text-white">
+                      {other.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
   );

@@ -12,7 +12,7 @@ import SearchBar from "~/components/SearchBar";
 import SearchPills from "~/components/SearchPills";
 import SortSelect from "~/components/SortSelect";
 import GoogleAdSlot from "~/components/ads/GoogleAdSlot";
-import OrlyHead from "~/components/meta/OrlyHead";
+import OrlyHead, { DEFAULT_DESCRIPTION } from "~/components/meta/OrlyHead";
 import { env } from "~/env.js";
 import { useBookKeywords, useBookSearch } from "~/hooks/useBookSearch";
 import useImageView from "~/hooks/useImageView";
@@ -47,7 +47,16 @@ export default function Home({
 }: InferGetStaticPropsType<typeof getStaticProps>) {
   return (
     <>
-      <OrlyHead />
+      <OrlyHead
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "O'RLY Covers",
+          alternateName: "orlybooks",
+          url: env.NEXT_PUBLIC_SITE_URL,
+          description: DEFAULT_DESCRIPTION,
+        }}
+      />
       <div className="flex min-h-screen flex-col">
         <OrlyHeader />
         <ImagePreviewProvider>
@@ -152,6 +161,24 @@ const BookSearch = ({
                 );
               }
 
+              // In-feed ad after the first 12 covers, where people are still browsing.
+              if (index === 12) {
+                items.push(
+                  <div
+                    key="ad-in-feed"
+                    className="col-span-full flex justify-center has-[[data-ad-status=unfilled]]:hidden"
+                  >
+                    <div className="w-full max-w-[970px]">
+                      <GoogleAdSlot
+                        slot="2433829867"
+                        data-ad-format="auto"
+                        data-full-width-responsive="true"
+                      />
+                    </div>
+                  </div>,
+                );
+              }
+
               // Add the book tile
               items.push(
                 <BookTile
@@ -178,19 +205,6 @@ const BookSearch = ({
         ) : (
           <NoResultsMessage />
         )}
-        <div className="mt-8 flex w-full justify-center has-[[data-ad-status=unfilled]]:hidden">
-          <div className="h-[90px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
-            <GoogleAdSlot
-              slot="2433829867"
-              style={{
-                height: "90px",
-                width: "100%",
-                minWidth: "200px",
-                maxWidth: "970px",
-              }}
-            />
-          </div>
-        </div>
       </div>
     </main>
   );

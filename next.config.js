@@ -40,6 +40,20 @@ const config = withAxiom({
       },
     ];
   },
+  // Thumbnails are named after their cover, so a week of browser caching is safe enough.
+  async headers() {
+    return [
+      {
+        source: "/thumbs/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+    ];
+  },
   // This is required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
 });

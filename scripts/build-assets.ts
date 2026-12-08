@@ -42,7 +42,9 @@ async function buildThumbs() {
 }
 
 async function buildSitemap() {
-  const latest = BOOK_LIBRARY.map((b) => b.createdAt).sort().at(-1);
+  const latest = BOOK_LIBRARY.map((b) => b.createdAt)
+    .sort()
+    .at(-1);
   const urls = [
     { loc: SITE_URL, lastmod: latest, priority: "1.0" },
     ...BOOK_LIBRARY.map((b) => ({

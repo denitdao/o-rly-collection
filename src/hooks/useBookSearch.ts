@@ -127,13 +127,7 @@ const useBookKeywords = (
         numberOfKeywords,
         createRandom(seed + generation),
       ),
-    [
-      UNIQUE_TAGS,
-      FUSE_INDEX_DEFAULT,
-      numberOfKeywords,
-      seed,
-      generation,
-    ],
+    [UNIQUE_TAGS, FUSE_INDEX_DEFAULT, numberOfKeywords, seed, generation],
   );
   const refreshKeywords = useCallback(() => setGeneration((g) => g + 1), []);
 
