@@ -6,28 +6,35 @@ type HeadProps = {
   title?: string;
   description?: string;
   imageName?: string;
+  type?: "website" | "article";
+  /** Structured data, rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
 };
 
+export const DEFAULT_DESCRIPTION =
+  "Funny O'RLY programming book cover parodies. Search 170+ O'Reilly-style meme covers for your next code review, standup or argument.";
+
 /**
- * Smart head component for the page to update meta tags.
+ * Page head: title, description, canonical URL, social cards and optional JSON-LD.
  * @param title title of the page
  * @param description description of the page
- * @param imageUrl page cover image
+ * @param imageName cover file used for the social card
  */
 const OrlyHead = ({
-  title = "O'RLY Covers",
-  description = "Find O'RLY meme book cover. Use for your programming arguments. ORLY book parodies. Funny programming book covers. O RLY?",
+  title = "O'RLY Covers: Funny Programming Book Parodies",
+  description = DEFAULT_DESCRIPTION,
   imageName = ``,
+  type = "website",
+  jsonLd,
 }: HeadProps) => {
   const router = useRouter();
   const imageUrl = `${env.NEXT_PUBLIC_SITE_URL}/api/og?image_file=${imageName}`;
+  // Search and sort live in the query string; they are the same page for search engines.
+  const canonicalUrl = `${env.NEXT_PUBLIC_SITE_URL}${router.asPath.split(/[?#]/)[0]}`;
   return (
     <Head>
       <title>{title}</title>
-      <meta
-        name="description"
-        content="Find O'RLY meme book cover. Use for your programming arguments. ORLY book parodies. Funny programming book covers. O'Reilly books meme. Parody covers. O RLY books."
-      />
+      <meta name="description" content={description} />
       <link rel="icon" href="/favicon.ico" />
       <link
         rel="apple-touch-icon"
@@ -47,17 +54,14 @@ const OrlyHead = ({
         href="/favicon-16x16.png"
       />
       <link rel="manifest" href="/site.webmanifest" />
-      <link
-        rel="canonical"
-        href={`${env.NEXT_PUBLIC_SITE_URL}${router.asPath}`}
-      />
+      <link rel="canonical" href={canonicalUrl} />
 
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:logo" content="/apple-touch-icon.png" />
-      <meta property="og:url" content={env.NEXT_PUBLIC_SITE_URL} />
+      <meta property="og:url" content={canonicalUrl} />
       <meta property="og:locale" content="en_US" />
       <meta property="og:site_name" content="O'RLY Covers" />
       <meta property="og:determiner" content="the" />
@@ -66,6 +70,16 @@ const OrlyHead = ({
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageUrl} />
+
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // Escape "<" so story text can never close the script tag.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
     </Head>
   );
 };

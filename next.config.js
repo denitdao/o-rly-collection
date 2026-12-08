@@ -21,6 +21,12 @@ const config = withAxiom({
   },
   transpilePackages: ["geist"],
 
+  // Only the thumbnail widths from scripts/build-assets.ts, so srcset lists each file once.
+  images: {
+    deviceSizes: [400, 800],
+    imageSizes: [],
+  },
+
   experimental: {
     scrollRestoration: true,
   },
@@ -37,6 +43,20 @@ const config = withAxiom({
       {
         source: "/relay-tkMd/:path*",
         destination: "https://eu.i.posthog.com/:path*",
+      },
+    ];
+  },
+  // Thumbnails are named after their cover, so a week of browser caching is safe enough.
+  async headers() {
+    return [
+      {
+        source: "/thumbs/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
       },
     ];
   },

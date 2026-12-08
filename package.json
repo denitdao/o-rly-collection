@@ -7,8 +7,9 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "next build",
-    "dev": "next dev",
+    "assets": "node scripts/build-assets.ts",
+    "build": "node scripts/build-assets.ts && next build",
+    "dev": "node scripts/build-assets.ts && next dev",
     "lint": "oxlint",
     "start": "next start",
     "typecheck": "tsc --noEmit"
@@ -20,7 +21,6 @@
     "@t3-oss/env-nextjs": "^0.13.11",
     "@trpc/server": "11.36.8",
     "clsx": "^2.1.1",
-    "framer-motion": "^15.0.2",
     "fuse.js": "^7.5.0",
     "geist": "^1.9.2",
     "lucide-react": "^1.89.0",
@@ -47,6 +47,7 @@
     "postcss": "8.5.34",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.3.5",
     "tsx": "4.23.15",
     "typescript": "^7.0.2"

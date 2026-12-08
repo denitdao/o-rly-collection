@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Fuse from "fuse.js";
 import {
   type Book,
@@ -85,7 +85,12 @@ const useBookSearch = (
   };
 };
 
-const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
+/** Random keyword picks. `seed` comes from the page props, so the server and the first client render agree. */
+const useBookKeywords = (
+  books: ReadonlyArray<Book>,
+  seed: number,
+  numberOfKeywords = 5,
+) => {
   const FUSE_INDEX_DEFAULT = useMemo(
     () =>
       new Fuse(books, {
@@ -113,32 +118,16 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
     return Array.from(tags);
   }, [books]);
 
-  // Keywords are random, so the server and hydration render none; they appear right after hydration.
-  const isClient = useSyncExternalStore(
-    subscribeNoop,
-    () => true,
-    () => false,
-  );
-  const [seed] = useState(createSeed);
   const [generation, setGeneration] = useState(0);
   const keywords = useMemo<KeywordColor[]>(
     () =>
-      isClient
-        ? generateKeywordColors(
-            UNIQUE_TAGS,
-            FUSE_INDEX_DEFAULT,
-            numberOfKeywords,
-            createRandom(seed + generation),
-          )
-        : [],
-    [
-      isClient,
-      UNIQUE_TAGS,
-      FUSE_INDEX_DEFAULT,
-      numberOfKeywords,
-      seed,
-      generation,
-    ],
+      generateKeywordColors(
+        UNIQUE_TAGS,
+        FUSE_INDEX_DEFAULT,
+        numberOfKeywords,
+        createRandom(seed + generation),
+      ),
+    [UNIQUE_TAGS, FUSE_INDEX_DEFAULT, numberOfKeywords, seed, generation],
   );
   const refreshKeywords = useCallback(() => setGeneration((g) => g + 1), []);
 
@@ -149,10 +138,6 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
 };
 
 // New seed per mount, so each visit to the page gets its own keywords.
-const createSeed = () => Math.floor(Math.random() * 2 ** 32);
-
-const subscribeNoop = () => () => undefined;
-
 /** Seeded PRNG (mulberry32) returning floats in [0, 1), so keyword picks stay pure. */
 const createRandom = (seed: number) => {
   let state = seed >>> 0;

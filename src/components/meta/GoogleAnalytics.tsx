@@ -18,6 +18,7 @@ export function GoogleAnalytics({ gaId, debug = false }: GAParams) {
     <>
       <Script
         id="_next-ga-init"
+        strategy="afterInteractive"
         dangerouslySetInnerHTML={{
           __html: `
           window.dataLayer = window.dataLayer || [];
@@ -28,6 +29,7 @@ export function GoogleAnalytics({ gaId, debug = false }: GAParams) {
       />
       <Script
         id="_next-ga"
+        strategy="lazyOnload"
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
       />
     </>

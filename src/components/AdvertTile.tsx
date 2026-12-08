@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -25,11 +24,11 @@ const AdvertTile = ({
   const openAd = () => void router.push(externalUrl);
 
   return (
-    <motion.div layout className="group relative">
+    <div className="group relative">
       <TileAction label="Copy link" onClick={onCopyClick}>
         <ExternalLink className="h-4 w-4" />
       </TileAction>
-      <BlurringImage alt={alt} imageUrl={imageUrl} onClick={openAd} />
+      <BlurringImage alt={alt} src={imageUrl} onClick={openAd} />
       <Link
         href={externalUrl}
         target="_blank"
@@ -41,7 +40,7 @@ const AdvertTile = ({
         </span>
         <h3 className="inline">{title}</h3>
       </Link>
-    </motion.div>
+    </div>
   );
 };
 

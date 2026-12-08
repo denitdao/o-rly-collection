@@ -1,7 +1,7 @@
-import { motion } from "framer-motion";
 import BlurringImage from "~/components/BlurringImage";
 import { Link as LinkIcon } from "lucide-react";
 import Link from "next/link";
+import { coverLoader } from "~/lib/covers";
 
 /** Icon button over a tile: always visible on touch screens, on hover or focus elsewhere. */
 export const TileAction = ({
@@ -27,22 +27,31 @@ const BookTile = ({
   title,
   alt,
   bookId,
-  imageUrl,
+  image,
+  eager,
   onCopyClick,
   onImageClick,
 }: {
   title: string;
   alt: string;
   bookId: string;
-  imageUrl: string;
+  /** Cover file name, served as a thumbnail. */
+  image: string;
+  eager?: boolean;
   onCopyClick: () => void;
   onImageClick: () => void;
 }) => (
-  <motion.div layout className="group relative">
+  <div className="group relative">
     <TileAction label="Copy link" onClick={onCopyClick}>
       <LinkIcon className="h-4 w-4" />
     </TileAction>
-    <BlurringImage alt={alt} imageUrl={imageUrl} onClick={onImageClick} />
+    <BlurringImage
+      alt={alt}
+      src={image}
+      loader={coverLoader}
+      eager={eager}
+      onClick={onImageClick}
+    />
     <Link
       prefetch={false}
       href={{
@@ -53,7 +62,7 @@ const BookTile = ({
     >
       <h3>{title}</h3>
     </Link>
-  </motion.div>
+  </div>
 );
 
 export default BookTile;
