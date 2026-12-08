@@ -32,7 +32,7 @@ const AdvertTile = ({
     >
       <div className="relative rounded-lg bg-white shadow-sm">
         <button
-          className="absolute top-0 right-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 group-hover:block hover:opacity-90"
+          className="absolute top-0 right-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 group-[:hover]:block hover:opacity-90"
           onClick={onCopyClick}
         >
           <ExternalLink />

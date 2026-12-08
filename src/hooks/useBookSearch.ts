@@ -119,6 +119,7 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
     () => true,
     () => false,
   );
+  const [seed] = useState(createSeed);
   const [generation, setGeneration] = useState(0);
   const keywords = useMemo<KeywordColor[]>(
     () =>
@@ -127,10 +128,17 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
             UNIQUE_TAGS,
             FUSE_INDEX_DEFAULT,
             numberOfKeywords,
-            createRandom(SESSION_SEED + generation),
+            createRandom(seed + generation),
           )
         : [],
-    [isClient, UNIQUE_TAGS, FUSE_INDEX_DEFAULT, numberOfKeywords, generation],
+    [
+      isClient,
+      UNIQUE_TAGS,
+      FUSE_INDEX_DEFAULT,
+      numberOfKeywords,
+      seed,
+      generation,
+    ],
   );
   const refreshKeywords = useCallback(() => setGeneration((g) => g + 1), []);
 
@@ -140,8 +148,8 @@ const useBookKeywords = (books: ReadonlyArray<Book>, numberOfKeywords = 5) => {
   };
 };
 
-// Differs per page load so each visit gets its own keywords.
-const SESSION_SEED = Math.floor(Math.random() * 2 ** 32);
+// New seed per mount, so each visit to the page gets its own keywords.
+const createSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 const subscribeNoop = () => () => undefined;
 

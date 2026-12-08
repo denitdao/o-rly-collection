@@ -10,7 +10,7 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse,
 ) {
-  const imageFile = req.query.image_file;
+  const imageFile = [req.query.image_file].flat()[0];
   const imageUrl =
     typeof imageFile === "string" && imageFile !== ""
       ? `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${imageFile}`
@@ -55,6 +55,11 @@ export default async function handler(
     // Rendering happens while the body is read, so image errors land in the catch below.
     const body = Buffer.from(await image.arrayBuffer());
     image.headers.forEach((value, key) => res.setHeader(key, value));
+    // Same long-lived cache the Edge version served; covers never change.
+    res.setHeader(
+      "Cache-Control",
+      "public, immutable, no-transform, max-age=31536000",
+    );
     res.status(200).send(body);
   } catch (e: unknown) {
     const errorMessage =
