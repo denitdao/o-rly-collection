@@ -48,6 +48,7 @@ const initPostHog = (posthog: PostHog) =>
         "$referrer",
         "$initial_current_url",
         "$initial_referrer",
+        "$session_entry_url",
       ]) {
         const value: unknown = event.properties?.[property];
         if (typeof value !== "string") continue;
