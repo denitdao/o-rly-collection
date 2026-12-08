@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import type { GetStaticProps, InferGetStaticPropsType } from "next";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
 import AdvertTile from "~/components/AdvertTile";
@@ -13,7 +14,6 @@ import SearchPills from "~/components/SearchPills";
 import SortSelect from "~/components/SortSelect";
 import GoogleAdSlot from "~/components/ads/GoogleAdSlot";
 import OrlyHead from "~/components/meta/OrlyHead";
-import { Badge } from "~/components/ui/badge";
 import { env } from "~/env.js";
 import { useBookKeywords, useBookSearch } from "~/hooks/useBookSearch";
 import useImageView from "~/hooks/useImageView";
@@ -43,7 +43,7 @@ export default function Home({
   return (
     <>
       <OrlyHead />
-      <div className="flex min-h-screen flex-col bg-gray-50">
+      <div className="flex min-h-screen flex-col">
         <OrlyHeader />
         <ImagePreviewProvider>
           <BookSearch books={books} />
@@ -72,29 +72,35 @@ const BookSearch = ({ books }: { books: Book[] }) => {
   };
 
   return (
-    <main className="px-4 pb-16">
+    <main className="px-4 pt-6 pb-16">
       <div className="mx-auto max-w-(--breakpoint-2xl)">
-        <div className="flex w-full flex-col items-center">
-          <div className="mb-4 flex w-full justify-center gap-4">
+        <div className="mb-8 flex flex-col gap-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Search O&apos;RLY covers
+            </h1>
+            <p className="shrink-0 font-mono text-sm text-muted-foreground">
+              {booksToShow.length} of {books.length}
+            </p>
+          </div>
+          <div className="flex gap-3">
             <SearchBar
-              className="w-full max-w-lg"
+              className="w-full"
               value={searchTerm}
               onInputChange={setSearchTerm}
             />
             <SortSelect value={sortMode} onSortModeChange={setSortMode} />
           </div>
-          <div className="mb-10 flex w-full justify-between">
-            <div className="flex w-full flex-wrap items-center gap-2">
-              <SearchPills
-                activeKeyword={searchTerm}
-                pillDataArray={keywords}
-                onKeywordClick={(keyword) => setSearchTerm(keyword)}
-              />
-            </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <SearchPills
+              activeKeyword={searchTerm}
+              pillDataArray={keywords}
+              onKeywordClick={(keyword) => setSearchTerm(keyword)}
+            />
             <RefreshButton onRefresh={refreshKeywords} />
           </div>
         </div>
-        <div className="mb-4 flex w-full justify-center">
+        <div className="mb-8 flex w-full justify-center has-[[data-ad-status=unfilled]]:hidden">
           <div className="h-[120px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
             <GoogleAdSlot
               slot="6532856977"
@@ -108,7 +114,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
           </div>
         </div>
         {booksToShow && booksToShow.length !== 0 ? (
-          <motion.div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
+          <motion.div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {booksToShow.map((book, index) => {
               const bookId = book.id;
               const imageUrl = `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${book.image}`;
@@ -126,7 +132,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
                 items.push(
                   <AdvertTile
                     key="ad-tile-dumai"
-                    title="Sponsored: Dumai - Record & Organize Your Thoughts"
+                    title="Dumai: record and organize your thoughts"
                     imageUrl="/images/voice-notes.png"
                     externalUrl="https://dumai.app/"
                     alt="Voice Notes - Record, summarize and organize your thoughts with AI"
@@ -160,7 +166,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
         ) : (
           <NoResultsMessage />
         )}
-        <div className="mt-8 flex w-full justify-center">
+        <div className="mt-8 flex w-full justify-center has-[[data-ad-status=unfilled]]:hidden">
           <div className="h-[90px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
             <GoogleAdSlot
               slot="2433829867"
@@ -180,18 +186,15 @@ const BookSearch = ({ books }: { books: Book[] }) => {
 
 const NoResultsMessage = () => {
   return (
-    <div className="py-20 text-center font-mono">
-      <p className="text-gray-500">
-        Try another keyword or{" "}
-        <Link
-          href="https://make.orlybooks.com/"
-          className="font-bold decoration-blue-400 decoration-2 hover:underline"
-        >
-          <Badge variant="default" className="bg-blue-400">
-            CREATE YOUR OWN COVER
-          </Badge>
-        </Link>
-      </p>
+    <div className="py-20 text-center font-mono text-sm text-muted-foreground">
+      No covers match.{" "}
+      <Link
+        href="https://make.orlybooks.com/"
+        className="inline-flex items-center gap-1 text-foreground underline decoration-sky-400 decoration-2 underline-offset-4"
+      >
+        Make your own
+        <ArrowUpRight className="h-4 w-4" />
+      </Link>
     </div>
   );
 };

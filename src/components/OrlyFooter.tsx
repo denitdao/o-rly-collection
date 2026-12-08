@@ -3,64 +3,33 @@ import Link from "next/link";
 // Read once per module load instead of on every render.
 const CURRENT_YEAR = new Date().getFullYear();
 
+const linkClass = "transition-colors hover:text-foreground";
+
 const OrlyFooter = () => {
   return (
-    <footer className="mt-auto bg-white px-4 py-8">
-      <div className="mx-auto max-w-(--breakpoint-2xl) text-center">
-        <div
-          className="flex rounded-lg bg-blue-50 p-4 text-left text-sm text-blue-800"
-          role="alert"
-        >
-          <svg
-            className="mt-[2px] mr-3 inline h-4 w-4 shrink-0"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="currentColor"
-            viewBox="0 0 20 20"
-          >
-            <path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5ZM9.5 4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM12 15H8a1 1 0 0 1 0-2h1v-3H8a1 1 0 0 1 0-2h2a1 1 0 0 1 1 1v4h1a1 1 0 0 1 0 2Z" />
-          </svg>
-          <div>
-            <span className="font-bold">LEGAL NOTICE:</span>
-            <ul className="mt-1.5 ml-2 list-inside list-disc">
-              <li>
-                This website is not affiliated with O&apos;Reilly Media, Inc.
-              </li>
-              <li>
-                The covers shown here are intended for amusement and do not aim
-                to discredit O&apos;Reilly Media in any way.
-              </li>
-              <li>
-                All images are sourced from free online distribution and are not
-                under the ownership of the website owner.
-              </li>
-            </ul>
-          </div>
-        </div>
-        <p className="mx-auto mt-8 font-mono text-gray-500">
-          Open source on{" "}
+    <footer className="mt-auto border-t">
+      <div className="mx-auto flex max-w-(--breakpoint-2xl) flex-col gap-3 px-4 py-6 font-mono text-xs text-muted-foreground">
+        <p className="max-w-3xl leading-relaxed">
+          Not affiliated with O&apos;Reilly Media, Inc. These covers are
+          parodies made for fun and do not aim to discredit O&apos;Reilly Media.
+          Images come from free online sources and are not owned by this site.
+        </p>
+        <p className="flex flex-wrap gap-x-4 gap-y-1">
           <Link
             href="https://github.com/denitdao/o-rly-collection"
-            className="decoration-blue-400 decoration-2 hover:underline"
+            className={linkClass}
           >
             GitHub
           </Link>
-          {" · "}
-          <Link
-            href="/metrics"
-            className="decoration-blue-400 decoration-2 hover:underline"
-          >
+          <Link href="/metrics" className={linkClass}>
             Site metrics
           </Link>
-        </p>
-        <p className="mx-auto mt-2 font-mono text-gray-500">
-          © {CURRENT_YEAR + " Created by "}
-          <Link
-            href="https://x.com/DChurchyn"
-            className="decoration-blue-400 decoration-2 hover:underline"
-          >
-            DenITDao
-          </Link>
+          <span>
+            © {CURRENT_YEAR}{" "}
+            <Link href="https://x.com/DChurchyn" className={linkClass}>
+              DenITDao
+            </Link>
+          </span>
         </p>
       </div>
     </footer>

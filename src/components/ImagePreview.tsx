@@ -84,7 +84,7 @@ const ImagePreview: React.FC<ImagePreviewState> = (props) => {
     // Backdrop click is a mouse shortcut; the close button below covers keyboard users.
     <div
       role="presentation"
-      className="fixed inset-0 z-40 flex cursor-pointer items-center justify-center bg-black/70"
+      className="fixed inset-0 z-40 flex cursor-zoom-out items-center justify-center bg-black/90"
       onClick={() => props.onClose()}
     >
       <div className="relative h-[80%] w-full max-w-(--breakpoint-lg)">
@@ -97,13 +97,17 @@ const ImagePreview: React.FC<ImagePreviewState> = (props) => {
         />
       </div>
       <button
-        className="absolute top-5 right-5 z-50 text-3xl text-white"
+        type="button"
+        aria-label="Close preview"
+        className="absolute top-4 right-4 z-50 rounded-md p-2 text-white/80 transition-colors hover:text-white"
         onClick={() => props.onClose()}
       >
         <X />
       </button>
       <button
-        className="absolute top-20 right-5 z-50 text-2xl text-white"
+        type="button"
+        aria-label="Copy link"
+        className="absolute top-16 right-4 z-50 rounded-md p-2 text-white/80 transition-colors hover:text-white"
         onClick={() => {
           props.onCopy();
         }}

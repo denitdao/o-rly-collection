@@ -12,7 +12,7 @@ import GoogleAdSlot from "~/components/ads/GoogleAdSlot";
 import OrlyHead from "~/components/meta/OrlyHead";
 import OrlyFooter from "~/components/OrlyFooter";
 import SearchPills, { type PillData } from "~/components/SearchPills";
-import { Button } from "~/components/ui/button";
+import OrlyHeader from "~/components/OrlyHeader";
 import { env } from "~/env.js";
 import { createCaller } from "~/server/api/root";
 import { createInnerTRPCContext } from "~/server/api/trpc";
@@ -69,8 +69,8 @@ export default function BookPage({
   return (
     <>
       <OrlyHead title={`${book.title} | O'RLY Covers`} imageName={book.image} />
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <Header title={book.title} />
+      <div className="flex min-h-screen flex-col">
+        <OrlyHeader />
         <BookContent book={book} story={story} />
         <OrlyFooter />
       </div>
@@ -90,39 +90,51 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
   const imageUrl = `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${book.image}`;
 
   return (
-    <main className="px-4 pb-16">
-      <div className="mx-auto max-w-(--breakpoint-2xl)">
-        <div className="flex w-full flex-col items-center">
-          <Image
-            alt={book.id}
-            src={imageUrl}
-            unoptimized={true}
-            height={600}
-            width={600}
-            priority
-            sizes="(max-width: 768px) 100vw, 600px"
-            className="mb-4 h-auto w-auto max-w-full"
-          />
-          <div className="mb-12 flex flex-wrap items-center gap-2">
-            <SearchPills
-              activeKeyword=""
-              pillDataArray={keywords}
-              onKeywordClick={(keyword) => {
-                router
-                  .push({
-                    pathname: "/",
-                    query: { search: keyword },
-                  })
-                  .catch(() => {
-                    toast.info("Will be implemented soon", {
-                      duration: 2000,
-                    });
-                  });
-              }}
+    <main className="px-4 pt-6 pb-16">
+      <div className="mx-auto max-w-(--breakpoint-xl)">
+        <Link
+          href="/"
+          className="font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          &larr; All covers
+        </Link>
+        <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
+          <div className="md:sticky md:top-20 md:self-start">
+            <Image
+              alt={book.title + " | " + book.headline}
+              src={imageUrl}
+              unoptimized={true}
+              height={600}
+              width={600}
+              priority
+              sizes="(max-width: 768px) 100vw, 40vw"
+              className="h-auto w-full rounded-md"
             />
           </div>
-          <div className="mb-8 flex w-full justify-center">
-            <div className="w-full max-w-[970px] min-w-[200px]">
+          <article>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {book.title}
+            </h1>
+            <p className="mt-2 text-lg text-neutral-300">{book.headline}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <SearchPills
+                activeKeyword=""
+                pillDataArray={keywords}
+                onKeywordClick={(keyword) => {
+                  router
+                    .push({
+                      pathname: "/",
+                      query: { search: keyword },
+                    })
+                    .catch(() => {
+                      toast.info("Will be implemented soon", {
+                        duration: 2000,
+                      });
+                    });
+                }}
+              />
+            </div>
+            <div className="mt-8 w-full min-w-[200px] has-[[data-ad-status=unfilled]]:hidden">
               <GoogleAdSlot
                 slot="4068174222"
                 data-ad-format="auto"
@@ -130,56 +142,30 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
                 style={{ width: "100%", minWidth: "200px" }}
               />
             </div>
-          </div>
-          {story && (
-            <div className="max-w-3xl">
-              <ReactMarkdown
-                components={{
-                  a: ({ children, ...props }) => (
-                    <a
-                      className="underline decoration-blue-400 decoration-2 underline-offset-2"
-                      {...props}
-                    >
-                      {children}
-                    </a>
-                  ),
-                  p: ({ ...props }) => (
-                    <p className="leading-7 not-first:mt-6" {...props} />
-                  ),
-                }}
-              >
-                {story.content}
-              </ReactMarkdown>
-            </div>
-          )}
+            {story && (
+              <div className="mt-8 text-neutral-200">
+                <ReactMarkdown
+                  components={{
+                    a: ({ children, ...props }) => (
+                      <a
+                        className="text-white underline decoration-sky-400 decoration-2 underline-offset-2"
+                        {...props}
+                      >
+                        {children}
+                      </a>
+                    ),
+                    p: ({ ...props }) => (
+                      <p className="leading-7 not-first:mt-5" {...props} />
+                    ),
+                  }}
+                >
+                  {story.content}
+                </ReactMarkdown>
+              </div>
+            )}
+          </article>
         </div>
       </div>
     </main>
-  );
-};
-
-const Header = ({ title }: { title: string }) => {
-  return (
-    <header className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col items-center px-4 pt-4 pb-7 text-center">
-      <nav className="mx-auto mb-8 flex w-full max-w-(--breakpoint-2xl) justify-end">
-        <Link href="https://make.orlybooks.com/" className="flex">
-          <Button
-            variant="rainbow"
-            className="relative font-mono text-sm font-normal"
-          >
-            Make Your Cover -&gt;
-          </Button>
-        </Link>
-      </nav>
-      <Link
-        href="/"
-        className="flex min-w-[min(100%,800px)] gap-4 pb-3 font-mono text-base font-normal text-gray-600 underline decoration-blue-400 decoration-2 underline-offset-2"
-      >
-        &lt;- View All Books
-      </Link>
-      <h1 className="max-w-[800px] text-4xl font-extrabold text-black">
-        {title}
-      </h1>
-    </header>
   );
 };

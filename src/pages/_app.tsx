@@ -20,7 +20,7 @@ const MyApp: AppType = ({ Component, pageProps }) => {
         <Component {...pageProps} />
       </NuqsAdapter>
       <GoogleAnalytics gaId="G-VB63CNRL7H" />
-      <Toaster richColors closeButton theme="light" />
+      <Toaster richColors closeButton />
     </div>
   );
 };
