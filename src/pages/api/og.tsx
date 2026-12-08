@@ -17,7 +17,6 @@ export default async function handler(request: NextRequest): Promise<Response> {
       ? `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${searchParams.get("image_file")}`
       : `${env.NEXT_PUBLIC_OG_SOURCE}/og.jpeg`;
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call
     return new ImageResponse(
       (
         <div

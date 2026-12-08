@@ -91,7 +91,7 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
 
   return (
     <main className="px-4 pb-16">
-      <div className="mx-auto max-w-screen-2xl">
+      <div className="mx-auto max-w-(--breakpoint-2xl)">
         <div className="flex w-full flex-col items-center">
           <Image
             alt={book.id}
@@ -122,7 +122,7 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
             />
           </div>
           <div className="mb-8 flex w-full justify-center">
-            <div className="w-full min-w-[200px] max-w-[970px]">
+            <div className="w-full max-w-[970px] min-w-[200px]">
               <GoogleAdSlot
                 slot="4068174222"
                 data-ad-format="auto"
@@ -142,10 +142,7 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
                     />
                   ),
                   p: ({ ...props }) => (
-                    <p
-                      className="leading-7 [&:not(:first-child)]:mt-6"
-                      {...props}
-                    />
+                    <p className="leading-7 not-first:mt-6" {...props} />
                   ),
                 }}
               >
@@ -161,8 +158,8 @@ const BookContent = ({ book, story }: { book: Book; story?: Story }) => {
 
 const Header = ({ title }: { title: string }) => {
   return (
-    <header className="mx-auto flex w-full max-w-screen-2xl flex-col items-center px-4 pb-7 pt-4 text-center">
-      <nav className="mx-auto mb-8 flex w-full max-w-screen-2xl justify-end">
+    <header className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col items-center px-4 pt-4 pb-7 text-center">
+      <nav className="mx-auto mb-8 flex w-full max-w-(--breakpoint-2xl) justify-end">
         <Link href="https://make.orlybooks.com/" className="flex">
           <Button
             variant="rainbow"

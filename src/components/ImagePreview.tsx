@@ -82,10 +82,10 @@ const ImagePreview: React.FC<ImagePreviewState> = (props) => {
 
   return props.isVisible ? (
     <div
-      className="fixed inset-0 z-40 flex cursor-pointer items-center justify-center bg-black bg-opacity-70"
+      className="bg-opacity-70 fixed inset-0 z-40 flex cursor-pointer items-center justify-center bg-black"
       onClick={() => props.onClose()}
     >
-      <div className="relative h-[80%] w-full max-w-screen-lg">
+      <div className="relative h-[80%] w-full max-w-(--breakpoint-lg)">
         <Image
           alt={imageId}
           src={imageUrl}
@@ -95,13 +95,13 @@ const ImagePreview: React.FC<ImagePreviewState> = (props) => {
         />
       </div>
       <button
-        className="absolute right-5 top-5 z-50 text-3xl text-white"
+        className="absolute top-5 right-5 z-50 text-3xl text-white"
         onClick={() => props.onClose()}
       >
         <X />
       </button>
       <button
-        className="absolute right-5 top-20 z-50 text-2xl text-white"
+        className="absolute top-20 right-5 z-50 text-2xl text-white"
         onClick={() => {
           props.onCopy();
         }}

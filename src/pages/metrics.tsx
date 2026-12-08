@@ -7,7 +7,7 @@ export default function MetricsPage() {
     <>
       <OrlyHead title="Site Metrics | O'RLY Covers" />
       <div className="flex min-h-screen flex-col bg-gray-50">
-        <header className="mx-auto flex w-full max-w-screen-2xl flex-col items-center px-4 pb-7 pt-4 text-center">
+        <header className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col items-center px-4 pt-4 pb-7 text-center">
           <Link
             href="/"
             className="flex min-w-[min(100%,800px)] gap-4 pb-3 font-mono text-base font-normal text-gray-600 underline decoration-blue-400 decoration-2 underline-offset-2"
@@ -20,8 +20,8 @@ export default function MetricsPage() {
           </p>
         </header>
         <main className="flex-1 px-4 pb-16">
-          <div className="mx-auto w-full max-w-screen-2xl">
-            <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="mx-auto w-full max-w-(--breakpoint-2xl)">
+            <div className="mx-auto max-w-4xl overflow-hidden rounded-lg border border-gray-200 bg-white p-4 shadow-xs">
               <iframe
                 width="100%"
                 height="800"

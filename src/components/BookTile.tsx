@@ -18,9 +18,9 @@ const BookTile = ({
   onCopyClick: () => void;
   onImageClick: () => void;
 }) => (
-  <motion.div layout className="group relative rounded-lg bg-white shadow">
+  <motion.div layout className="group relative rounded-lg bg-white shadow-sm">
     <button
-      className="absolute right-0 top-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 hover:opacity-90 group-hover:block"
+      className="absolute top-0 right-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 group-hover:block hover:opacity-90"
       onClick={onCopyClick}
     >
       <LinkIcon />

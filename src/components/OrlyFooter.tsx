@@ -3,13 +3,13 @@ import Link from "next/link";
 const OrlyFooter = () => {
   return (
     <footer className="mt-auto bg-white px-4 py-8">
-      <div className="mx-auto max-w-screen-2xl text-center">
+      <div className="mx-auto max-w-(--breakpoint-2xl) text-center">
         <div
           className="flex rounded-lg bg-blue-50 p-4 text-left text-sm text-blue-800"
           role="alert"
         >
           <svg
-            className="mr-3 mt-[2px] inline h-4 w-4 flex-shrink-0"
+            className="mt-[2px] mr-3 inline h-4 w-4 shrink-0"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             fill="currentColor"
@@ -19,7 +19,7 @@ const OrlyFooter = () => {
           </svg>
           <div>
             <span className="font-bold">LEGAL NOTICE:</span>
-            <ul className="ml-2 mt-1.5 list-inside list-disc">
+            <ul className="mt-1.5 ml-2 list-inside list-disc">
               <li>
                 This website is not affiliated with O&apos;Reilly Media, Inc.
               </li>
