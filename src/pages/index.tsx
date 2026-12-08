@@ -73,7 +73,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
 
   return (
     <main className="px-4 pb-16">
-      <div className="mx-auto max-w-screen-2xl">
+      <div className="mx-auto max-w-(--breakpoint-2xl)">
         <div className="flex w-full flex-col items-center">
           <div className="mb-4 flex w-full justify-center gap-4">
             <SearchBar
@@ -95,7 +95,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
           </div>
         </div>
         <div className="mb-4 flex w-full justify-center">
-          <div className="h-[120px] w-full min-w-[200px] max-w-[970px] overflow-hidden">
+          <div className="h-[120px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
             <GoogleAdSlot
               slot="6532856977"
               style={{
@@ -145,7 +145,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
                   imageUrl={imageUrl}
                   onCopyClick={theLinkCopyHandler}
                   onImageClick={() =>
-                    void imageViewHandler(bookId, imageUrl, theLinkCopyHandler)
+                    imageViewHandler(bookId, imageUrl, theLinkCopyHandler)
                   }
                 />,
               );
@@ -161,7 +161,7 @@ const BookSearch = ({ books }: { books: Book[] }) => {
           <NoResultsMessage />
         )}
         <div className="mt-8 flex w-full justify-center">
-          <div className="h-[90px] w-full min-w-[200px] max-w-[970px] overflow-hidden">
+          <div className="h-[90px] w-full max-w-[970px] min-w-[200px] overflow-hidden">
             <GoogleAdSlot
               slot="2433829867"
               style={{

@@ -28,16 +28,16 @@ const AdvertTile = ({
   return (
     <motion.div
       layout
-      className="group relative animate-rainbow rounded-lg bg-[linear-gradient(#fff,#fff),linear-gradient(90deg,theme('colors.red.500'),theme('colors.purple.500'),theme('colors.blue.500'),theme('colors.cyan.500'),theme('colors.lime.500'),theme('colors.orange.500'))] bg-[length:200%] transition-colors [background-clip:padding-box,border-box,border-box] [background-origin:border-box] [border:calc(0.10*1rem)_solid_transparent] dark:bg-[linear-gradient(#121213,#121213),linear-gradient(90deg,theme('colors.red.500'),theme('colors.purple.500'),theme('colors.blue.500'),theme('colors.cyan.500'),theme('colors.lime.500'),theme('colors.orange.500'))]"
+      className="group relative animate-rainbow rounded-lg bg-[linear-gradient(#fff,#fff),linear-gradient(90deg,var(--color-red-500),var(--color-purple-500),var(--color-blue-500),var(--color-cyan-500),var(--color-lime-500),var(--color-orange-500))] bg-size-[200%] [background-clip:padding-box,border-box,border-box] bg-origin-border transition-colors [border:calc(0.10*1rem)_solid_transparent] dark:bg-[linear-gradient(#121213,#121213),linear-gradient(90deg,var(--color-red-500),var(--color-purple-500),var(--color-blue-500),var(--color-cyan-500),var(--color-lime-500),var(--color-orange-500))]"
     >
-      <div className="relative rounded-lg bg-white shadow">
+      <div className="relative rounded-lg bg-white shadow-sm">
         <button
-          className="absolute right-0 top-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 hover:opacity-90 group-hover:block"
+          className="absolute top-0 right-0 z-10 hidden rounded-lg bg-gray-200 p-2 opacity-70 group-[:hover]:block hover:opacity-90"
           onClick={onCopyClick}
         >
           <ExternalLink />
         </button>
-        <div className="relative z-[1] h-full rounded-lg bg-white">
+        <div className="relative z-1 h-full rounded-lg bg-white">
           <BlurringImage
             alt={alt}
             imageUrl={imageUrl}

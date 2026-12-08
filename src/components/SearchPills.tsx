@@ -94,14 +94,14 @@ const SearchPills = ({
     }
     if (colors.length === 2) {
       return cn(
-        "bg-gradient-to-r",
+        "bg-linear-to-r",
         fromColors.get(colors[0]!),
         toColors.get(colors[1]!),
       );
     }
     if (colors.length === 3) {
       return cn(
-        "bg-gradient-to-r",
+        "bg-linear-to-r",
         fromColors.get(colors[0]!),
         viaColors.get(colors[1]!),
         toColors.get(colors[2]!),

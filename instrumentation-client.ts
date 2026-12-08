@@ -13,7 +13,7 @@ posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
       "$initial_current_url",
       "$initial_referrer",
     ]) {
-      const value = event.properties?.[property];
+      const value: unknown = event.properties?.[property];
       if (typeof value !== "string") continue;
 
       try {

@@ -3,7 +3,7 @@ import { Button } from "~/components/ui/button";
 
 const OrlyHeader = () => {
   return (
-    <header className="mx-auto flex w-full max-w-screen-2xl flex-col items-center px-4 pb-16 pt-4">
+    <header className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col items-center px-4 pt-4 pb-16">
       <Link href="https://make.orlybooks.com/" className="mb-8 flex self-end">
         <Button
           variant="rainbow"
