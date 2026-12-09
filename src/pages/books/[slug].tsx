@@ -267,13 +267,6 @@ const BookContent = ({
                 </ReactMarkdown>
               </div>
             )}
-            <div className="mt-10 w-full has-[[data-ad-status=unfilled]]:hidden">
-              <GoogleAdSlot
-                slot="4068174222"
-                data-ad-format="auto"
-                data-full-width-responsive="true"
-              />
-            </div>
           </article>
         </div>
         {related.length > 0 && (

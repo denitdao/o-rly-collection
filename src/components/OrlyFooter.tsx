@@ -15,6 +15,12 @@ const OrlyFooter = () => {
           Images come from free online sources and are not owned by this site.
         </p>
         <p className="flex flex-wrap gap-x-4 gap-y-1">
+          <Link href="/about" className={linkClass}>
+            About
+          </Link>
+          <Link href="/privacy" className={linkClass}>
+            Privacy
+          </Link>
           <Link
             href="https://github.com/denitdao/o-rly-collection"
             className={linkClass}
