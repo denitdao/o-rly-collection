@@ -13,8 +13,8 @@ export default function AboutPage() {
         habit, tool or argument developers know too well.
       </p>
       <p>
-        Search by title or topic, open a cover for its story, and share the link
-        in a code review, a standup or an argument. To make your own, use{" "}
+        Search by title or topic and share the link in a code review, a standup
+        or an argument. To make your own, use{" "}
         <a href="https://make.orlybooks.com/">make.orlybooks.com</a>.
       </p>
       <p>
