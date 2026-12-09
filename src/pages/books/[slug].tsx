@@ -7,7 +7,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { coverLoader } from "~/lib/covers";
 import { useRouter } from "next/router";
-import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import GoogleAdSlot from "~/components/ads/GoogleAdSlot";
 import OrlyHead from "~/components/meta/OrlyHead";
@@ -17,13 +16,12 @@ import OrlyHeader from "~/components/OrlyHeader";
 import { createCaller } from "~/server/api/root";
 import { createInnerTRPCContext } from "~/server/api/trpc";
 import { type Book } from "~/server/storage/books";
-import { type Story } from "~/server/storage/stories";
 import { env } from "~/env.js";
 
 type RelatedBook = Pick<Book, "id" | "title" | "headline" | "image">;
 
 export const getStaticProps: GetStaticProps<
-  { book: Book; story?: Story; related: RelatedBook[] },
+  { book: Book; related: RelatedBook[] },
   { slug: string }
 > = async (context) => {
   const bookId = context.params?.slug;
@@ -34,7 +32,6 @@ export const getStaticProps: GetStaticProps<
 
   const trpc = createCaller(createInnerTRPCContext({}));
   const book: Book | undefined = await trpc.datasource.getBookById(bookId);
-  const story: Story | undefined = await trpc.datasource.getStoryById(bookId);
 
   if (!book) {
     console.log(`Page ${bookId} was not found`);
@@ -48,7 +45,6 @@ export const getStaticProps: GetStaticProps<
   return {
     props: {
       book,
-      story,
       related,
     },
   };
@@ -80,18 +76,6 @@ const pickRelated = (book: Book, books: Book[]): RelatedBook[] => {
     }));
 };
 
-/** Plain-text start of the story, for the meta description. */
-const excerpt = (markdown: string, length = 155) => {
-  const text = markdown
-    .replace(/\]\([^)]*\)/g, "")
-    .replace(/[#*_>`[\]]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return text.length > length
-    ? `${text.slice(0, text.lastIndexOf(" ", length))}…`
-    : text;
-};
-
 export const getStaticPaths: GetStaticPaths = async () => {
   const trpc = createCaller(createInnerTRPCContext({}));
   const bookIds = await trpc.datasource.getBookIds();
@@ -108,13 +92,10 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export default function BookPage({
   book,
-  story,
   related,
 }: InferGetStaticPropsType<typeof getStaticProps>) {
   const url = `${env.NEXT_PUBLIC_SITE_URL}/books/${book.id}`;
-  const description = story
-    ? excerpt(`${book.headline}. ${story.content}`)
-    : `${book.headline}. An O'RLY programming book cover parody.`;
+  const description = `${book.headline}. An O'RLY programming book cover parody.`;
   return (
     <>
       <OrlyHead
@@ -164,12 +145,7 @@ export default function BookPage({
       <div className="flex min-h-screen flex-col">
         <OrlyHeader />
         {/* Keyed so following a related cover remounts the page and requests fresh ads. */}
-        <BookContent
-          key={book.id}
-          book={book}
-          story={story}
-          related={related}
-        />
+        <BookContent key={book.id} book={book} related={related} />
         <OrlyFooter />
       </div>
       <div style={{ height: 0.5 }}></div>
@@ -179,11 +155,9 @@ export default function BookPage({
 
 const BookContent = ({
   book,
-  story,
   related,
 }: {
   book: Book;
-  story?: Story;
   related: RelatedBook[];
 }) => {
   const router = useRouter();
@@ -238,7 +212,7 @@ const BookContent = ({
                 }}
               />
             </div>
-            {/* Rectangle with its height reserved, so a filled ad does not push the story down. */}
+            {/* Rectangle with its height reserved, so a filled ad does not push the related covers down. */}
             <div className="mt-8 flex min-h-[280px] justify-center">
               <GoogleAdSlot
                 slot="4068174222"
@@ -246,27 +220,6 @@ const BookContent = ({
                 style={{ width: "100%", maxWidth: "336px", height: "280px" }}
               />
             </div>
-            {story && (
-              <div className="mt-8 text-neutral-200">
-                <ReactMarkdown
-                  components={{
-                    a: ({ children, ...props }) => (
-                      <a
-                        className="text-white underline decoration-sky-400 decoration-2 underline-offset-2"
-                        {...props}
-                      >
-                        {children}
-                      </a>
-                    ),
-                    p: ({ ...props }) => (
-                      <p className="leading-7 not-first:mt-5" {...props} />
-                    ),
-                  }}
-                >
-                  {story.content}
-                </ReactMarkdown>
-              </div>
-            )}
           </article>
         </div>
         {related.length > 0 && (

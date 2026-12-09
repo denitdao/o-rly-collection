@@ -74,7 +74,7 @@ const OrlyHead = ({
       {jsonLd && (
         <script
           type="application/ld+json"
-          // Escape "<" so story text can never close the script tag.
+          // Escape "<" so cover text can never close the script tag.
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
