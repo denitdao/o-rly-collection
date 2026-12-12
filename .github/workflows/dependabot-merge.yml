@@ -1,0 +1,60 @@
+name: Merge routine Dependabot updates
+
+on:
+  workflow_run:
+    workflows: [Validate dependencies]
+    types: [completed]
+
+# Only this default-branch workflow can merge. Never check out PR code here.
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.path == '.github/workflows/validate.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
+      github.event.workflow_run.pull_requests[0].base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the tested update and merge that exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BASE_SHA: ${{ github.event.workflow_run.pull_requests[0].base.sha }}
+        shell: bash
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          pr=$(gh api "$repo/pulls/$PR")
+          jq -e '
+            .user.login == "dependabot[bot]" and .state == "open" and (.draft | not)
+            and .head.repo.full_name == env.GITHUB_REPOSITORY and .head.sha == env.HEAD_SHA
+            and .base.ref == "main" and .base.sha == env.BASE_SHA and .commits == 1
+            and ((.body // "") | contains("Maintainer changes") | not)
+          ' <<< "$pr" >/dev/null || exit 0
+
+          commit=$(gh api "$repo/commits/$HEAD_SHA")
+          jq -e '
+            .author.login == "dependabot[bot]" and .commit.verification.verified
+            and (.files | length > 0 and length <= 2)
+            and all(.files[]; .status == "modified" and
+              (.filename == "bun.lock" or .filename == "package.json"))
+          ' <<< "$commit" >/dev/null || exit 0
+
+          # Dependabot signs a YAML block describing each update, including grouped bumps.
+          metadata=$(jq -r '.commit.message' <<< "$commit" | sed -n '/^---$/,/^\.\.\.$/p')
+          yq -o=json '.' <<< "$metadata" | jq -se '
+            length == 1 and (.[0]["updated-dependencies"] |
+              type == "array" and length > 0 and
+              all(.[]; .["update-type"] == "version-update:semver-patch" or
+                       .["update-type"] == "version-update:semver-minor"))
+          ' >/dev/null || exit 0
+
+          gh api -X PUT "$repo/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=squash |
+            jq -e '.merged'
