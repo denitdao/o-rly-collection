@@ -29,7 +29,7 @@ Hosted on [Vercel](https://vercel.com/)
 Dependabot checks Bun and GitHub Actions weekly. CI installs the frozen Bun lockfile,
 audits dependencies, lints, type-checks and builds the site.
 
-After CI passes, a separate workflow verifies the signed Dependabot commit
+After CI and the Vercel preview pass, a separate workflow verifies the signed Dependabot commit
 and squash-merges patch and minor updates limited to `package.json` and
 `bun.lock`. Major updates, workflow edits and updates with missing
 version metadata need review. Vercel deploys the resulting `main` commit.

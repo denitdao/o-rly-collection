@@ -20,7 +20,7 @@ jobs:
           node-version: "24"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version-file: package.json
+          bun-version: "1.4.5"
       - run: bun install --frozen-lockfile
       - run: bun audit
       - run: bun run lint
@@ -31,3 +31,27 @@ jobs:
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
           NEXT_PUBLIC_IMAGE_SOURCE: http://localhost:3000/book_covers
           NEXT_PUBLIC_OG_SOURCE: http://localhost:3000/seo
+
+  preview:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      statuses: read
+    steps:
+      - name: Require a successful Vercel preview for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          # Vercel posts a commit status independently of GitHub Actions, newest first.
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" --jq '
+              [.[] | select(.context == "Vercel" and .creator.login == "vercel[bot]")][0].state // "pending"')
+            case "$state" in
+              success) exit 0 ;;
+              pending) sleep 15 ;;
+              *) echo "Vercel preview: $state"; exit 1 ;;
+            esac
+          done
