@@ -1,0 +1,57 @@
+name: Validate dependencies
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.5"
+      - run: bun install --frozen-lockfile
+      - run: bun audit
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun run build
+        env:
+          NEXT_PUBLIC_POSTHOG_KEY: ci
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_PUBLIC_IMAGE_SOURCE: http://localhost:3000/book_covers
+          NEXT_PUBLIC_OG_SOURCE: http://localhost:3000/seo
+
+  preview:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      statuses: read
+    steps:
+      - name: Require a successful Vercel preview for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          # Vercel posts a commit status independently of GitHub Actions, newest first.
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" --jq '
+              [.[] | select(.context == "Vercel" and .creator.login == "vercel[bot]")][0].state // "pending"')
+            case "$state" in
+              success) exit 0 ;;
+              pending) sleep 15 ;;
+              *) echo "Vercel preview: $state"; exit 1 ;;
+            esac
+          done
