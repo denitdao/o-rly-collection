@@ -24,6 +24,16 @@ Hosted on [Vercel](https://vercel.com/)
 
 [PostHog](https://posthog.com/) for analytics
 
+## Local development
+
+```sh
+bun install --frozen-lockfile
+bun run env:pull
+bun run dev
+```
+
+The command creates `.env` with a local analytics placeholder and leaves existing files alone. Covers and share images come from the local dev server. No cloud login is needed.
+
 ## Dependency updates
 
 Dependabot checks Bun and GitHub Actions weekly. CI installs the frozen Bun lockfile,
