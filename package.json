@@ -7,7 +7,6 @@
     "node": "24.x"
   },
   "scripts": {
-    "env:pull": "node scripts/pull-env.ts",
     "assets": "node scripts/build-assets.ts",
     "build": "node scripts/build-assets.ts && next build",
     "dev": "node scripts/build-assets.ts && next dev",

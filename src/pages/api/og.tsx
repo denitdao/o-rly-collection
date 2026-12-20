@@ -1,6 +1,24 @@
+import { readFile } from "node:fs/promises";
 import { type NextApiRequest, type NextApiResponse } from "next";
 import { ImageResponse } from "next/og";
 import { env } from "~/env";
+import BOOK_LIBRARY from "~/server/storage/books";
+
+async function getImageSource(cover?: string) {
+  const source = cover
+    ? env.NEXT_PUBLIC_IMAGE_SOURCE
+    : env.NEXT_PUBLIC_OG_SOURCE;
+  const filename = cover || "og.jpeg";
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(new URL(source).hostname)) {
+    return `${source}/${filename}`;
+  }
+
+  // ImageResponse blocks HTTP requests to loopback. Read the bundled asset instead.
+  const path = cover ? `public/book_covers/${cover}` : "public/seo/og.jpeg";
+  const data = await readFile(path);
+  const type = filename.endsWith(".png") ? "png" : "jpeg";
+  return `data:image/${type};base64,${data.toString("base64")}`;
+}
 
 /**
  * Social preview image: the book cover centered on black, 1200x630.
@@ -11,12 +29,14 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   const imageFile = [req.query.image_file].flat()[0];
-  const imageUrl =
-    typeof imageFile === "string" && imageFile !== ""
-      ? `${env.NEXT_PUBLIC_IMAGE_SOURCE}/${imageFile}`
-      : `${env.NEXT_PUBLIC_OG_SOURCE}/og.jpeg`;
+  const cover = BOOK_LIBRARY.find((book) => book.image === imageFile)?.image;
+  if (imageFile && !cover) {
+    res.status(404).end();
+    return;
+  }
 
   try {
+    const imageUrl = await getImageSource(cover);
     const image = new ImageResponse(
       <div
         style={{

@@ -1,17 +1,19 @@
 import type { PostHog } from "posthog-js";
+import { analyticsEnabled, postHogProjectToken } from "./analytics";
 
 let client: Promise<PostHog> | undefined;
 
 // Read at startup: if the visitor opens another page before PostHog loads, the landing pageview is replayed below.
 // Query-only changes (search, sort) keep the path, so PostHog's own startup pageview already covers them.
-const landing =
-  typeof window === "undefined"
-    ? undefined
-    : { url: new URL(window.location.href), at: new Date() };
+const landing = !analyticsEnabled
+  ? undefined
+  : { url: new URL(window.location.href), at: new Date() };
 
 /** Loads and starts PostHog once, off the critical path. Called on idle from instrumentation-client.ts. */
-export const loadPostHog = () =>
-  (client ??= import("posthog-js").then(({ default: posthog }) => {
+export const loadPostHog = () => {
+  if (!analyticsEnabled) return;
+
+  return (client ??= import("posthog-js").then(({ default: posthog }) => {
     initPostHog(posthog);
     if (landing && landing.url.pathname !== window.location.pathname) {
       posthog.capture(
@@ -30,13 +32,14 @@ export const loadPostHog = () =>
     }
     return posthog;
   }));
+};
 
 /** Sends an event, loading PostHog first if it has not started yet. */
 export const capture = (event: string, properties?: Record<string, unknown>) =>
-  void loadPostHog().then((posthog) => posthog.capture(event, properties));
+  void loadPostHog()?.then((posthog) => posthog.capture(event, properties));
 
 const initPostHog = (posthog: PostHog) =>
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
+  posthog.init(postHogProjectToken, {
     api_host: "/relay-tkMd/",
     ui_host: "https://eu.posthog.com",
     defaults: "2025-11-30",
