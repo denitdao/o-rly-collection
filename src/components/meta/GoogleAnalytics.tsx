@@ -1,5 +1,6 @@
 import React from "react";
 import Script from "next/script";
+import { analyticsEnabled } from "~/lib/analytics";
 
 declare global {
   interface Window {
@@ -14,6 +15,8 @@ export type GAParams = {
 };
 
 export function GoogleAnalytics({ gaId, debug = false }: GAParams) {
+  if (!analyticsEnabled) return null;
+
   return (
     <>
       <Script
@@ -48,6 +51,8 @@ export const sendGAEvent = ({
   label: string;
   value: string;
 }) => {
+  if (!analyticsEnabled) return;
+
   if (window.dataLayer) {
     window.gtag("event", action, {
       event_category: category,

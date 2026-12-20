@@ -1,6 +1,12 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
+    ? "https://orlybooks.com"
+    : "http://localhost:3000");
+
 export const env = createEnv({
   /**
    * Specify your server-side environment variables schema here. This way you can ensure the app
@@ -21,7 +27,6 @@ export const env = createEnv({
     NEXT_PUBLIC_SITE_URL: z.string().url(),
     NEXT_PUBLIC_IMAGE_SOURCE: z.string().min(1),
     NEXT_PUBLIC_OG_SOURCE: z.string().min(1),
-    NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1),
   },
 
   /**
@@ -30,10 +35,11 @@ export const env = createEnv({
    */
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-    NEXT_PUBLIC_IMAGE_SOURCE: process.env.NEXT_PUBLIC_IMAGE_SOURCE,
-    NEXT_PUBLIC_OG_SOURCE: process.env.NEXT_PUBLIC_OG_SOURCE,
-    NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
+    NEXT_PUBLIC_SITE_URL: siteUrl,
+    NEXT_PUBLIC_IMAGE_SOURCE:
+      process.env.NEXT_PUBLIC_IMAGE_SOURCE || `${siteUrl}/book_covers`,
+    NEXT_PUBLIC_OG_SOURCE:
+      process.env.NEXT_PUBLIC_OG_SOURCE || `${siteUrl}/seo`,
   },
 
   /**

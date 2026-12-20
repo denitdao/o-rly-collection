@@ -26,11 +26,6 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run build
-        env:
-          NEXT_PUBLIC_POSTHOG_KEY: ci
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
-          NEXT_PUBLIC_IMAGE_SOURCE: http://localhost:3000/book_covers
-          NEXT_PUBLIC_OG_SOURCE: http://localhost:3000/seo
 
   preview:
     if: github.event.pull_request.user.login == 'dependabot[bot]'

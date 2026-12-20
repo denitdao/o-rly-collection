@@ -24,6 +24,17 @@ Hosted on [Vercel](https://vercel.com/)
 
 [PostHog](https://posthog.com/) for analytics
 
+## Local development
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
+
+No environment file or cloud login is needed. PostHog and Google Analytics run only on https://orlybooks.com in production builds.
+
+Links, covers and share images default to `http://localhost:3000`. To use another port, set `NEXT_PUBLIC_SITE_URL` in `.env.local`.
+
 ## Dependency updates
 
 Dependabot checks Bun and GitHub Actions weekly. CI installs the frozen Bun lockfile,
