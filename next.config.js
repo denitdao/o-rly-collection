@@ -28,6 +28,9 @@ const config = withAxiom({
   },
 
   experimental: {
+    // Next's default is almost one build worker per core, each loading the whole app. Two build this
+    // app just as fast and leave the machine usable for other agents.
+    cpus: 2,
     scrollRestoration: true,
   },
 
